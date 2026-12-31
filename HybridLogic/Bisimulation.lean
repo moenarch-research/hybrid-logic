@@ -86,6 +86,7 @@ theorem Bisimulation.holds_iff (hZ : Bisimulation M N Z) {w : World} {w' : World
       exact ⟨v, hv, (ih hvv').mpr hφ⟩
   | sat i φ ih => exact ih (hZ.named i)
 
+/-- The converse of a bisimulation is a bisimulation. -/
 theorem Bisimulation.symm (hZ : Bisimulation M N Z) : Bisimulation N M fun w' w => Z w w' where
   atom h a := (hZ.atom h a).symm
   nom h i := (hZ.nom h i).symm
@@ -98,6 +99,7 @@ def Equivalent (M : Model World Atom Nom) (N : Model World' Atom Nom) (w : World
     Prop :=
   ∀ φ : Formula Atom Nom, Holds M w φ ↔ Holds N w' φ
 
+/-- Hybrid equivalence of pointed models is symmetric. -/
 theorem Equivalent.symm {w : World} {w' : World'} (h : Equivalent M N w w') :
     Equivalent N M w' w :=
   fun φ => (h φ).symm

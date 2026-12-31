@@ -6,6 +6,8 @@ Authors: Moritz Brantner
 module
 
 public import HybridLogic.Formula
+public import Mathlib.Data.Set.Image
+public import Mathlib.Tactic.Choose
 public import ModalLogic.Correspondence
 
 /-!
@@ -61,6 +63,7 @@ def IsPure : Formula Atom Nom → Prop
   | .diamond φ => IsPure φ
   | .sat _ φ => IsPure φ
 
+/-- No atom occurs in a pure formula. -/
 theorem IsPure.not_occursAtom {φ : Formula Atom Nom} (h : IsPure φ) (a : Atom) :
     ¬ OccursAtom a φ := by
   induction φ with
@@ -260,6 +263,8 @@ def fullFrame : Frame Bool := ⟨fun _ _ => True⟩
 /-- Two worlds that see only themselves. -/
 def twoLoops : Frame Bool := ⟨fun w v => w = v⟩
 
+/-- The natural numbers with their strict order are mapped onto the single reflexive world by a
+bounded morphism. -/
 theorem isBoundedMorphism_natFrame_loop : IsBoundedMorphism natFrame loopFrame fun _ => () :=
   ⟨fun _ => trivial, fun {w _} _ => ⟨w + 1, Nat.lt_succ_self w, rfl⟩⟩
 
@@ -295,6 +300,8 @@ theorem not_modallyDefinable_intransitive : ¬ ModallyDefinable Atom Intransitiv
     (fun h => h () () () trivial trivial trivial)
     fun _ => ⟨fun _ => (), ⟨fun _ => trivial, fun {w _} _ => ⟨w + 1, rfl, rfl⟩⟩, 0, rfl⟩
 
+/-- The single reflexive world is mapped onto each part of two separate loops by a bounded morphism.
+-/
 theorem isBoundedMorphism_twoLoops (b : Bool) :
     IsBoundedMorphism loopFrame twoLoops fun _ => b :=
   ⟨fun _ => rfl, fun h => ⟨(), trivial, h⟩⟩

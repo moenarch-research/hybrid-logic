@@ -1,5 +1,5 @@
 name = "HybridLogic"
-version = "0.1.0"
+version = "0.2.0"
 description = "Hybrid logic H(@): nominals, satisfaction operators, pure frame definability and a sound Hilbert system"
 keywords = ["logic", "modal logic", "hybrid logic"]
 homepage = "https://moenarch-research.github.io/hybrid-logic/"
@@ -16,7 +16,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "ModalLogic"
 git = "https://github.com/moenarch-research/modal-logic"
-rev = "v0.1.0"
+rev = "v0.2.0"
 
 [[lean_lib]]
 name = "HybridLogic"

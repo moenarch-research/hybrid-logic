@@ -75,6 +75,7 @@ def Model.ofStructure (World : Type u) [(language Atom Nom).Structure World] :
   val w a := Structure.RelMap (L := language Atom Nom) (RelSymbol.atom a) ![w]
   nom i := Structure.funMap (L := language Atom Nom) (FuncSymbol.const i) ![]
 
+/-- A model is recovered from its first-order structure. -/
 theorem Model.ofStructure_structure (M : Model World Atom Nom) :
     letI := M.structure
     (Model.ofStructure World : Model World Atom Nom) = M := rfl
@@ -85,6 +86,7 @@ def nomSymbol (i : Nom) : (language Atom Nom).Constants := FuncSymbol.const i
 /-- The constant for a nominal, as a term. -/
 def constant (i : Nom) {α : Type*} : (language Atom Nom).Term α := (nomSymbol i).term
 
+/-- The constant for a nominal denotes the world that the nominal names. -/
 theorem realize_constant [(language Atom Nom).Structure World] (i : Nom) {α : Type*}
     (e : α → World) :
     (constant i : (language Atom Nom).Term α).realize e =
@@ -149,6 +151,8 @@ theorem realize_translate [(language Atom Nom).Structure World] (φ : Formula At
 def namedSentence (φ : Formula Atom Nom) : (language Atom (Option Nom)).Sentence :=
   translate (rename some φ) (constant none)
 
+/-- The sentence for `φ` is true in a structure if and only if `φ` is true at the world named `none`
+in the corresponding model. -/
 theorem realize_namedSentence [(language Atom (Option Nom)).Structure World]
     (φ : Formula Atom Nom) :
     World ⊨ namedSentence φ ↔

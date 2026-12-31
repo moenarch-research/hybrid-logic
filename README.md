@@ -36,10 +36,10 @@ Add this to `lakefile.toml`:
 [[require]]
 name = "HybridLogic"
 git = "https://github.com/moenarch-research/hybrid-logic"
-rev = "v0.1.0"
+rev = "v0.2.0"
 ```
 
-Then `import HybridLogic`, or a single module. Version 0.1.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
+Then `import HybridLogic`, or a single module. Version 0.2.0 is built with Lean 4.37.1 and Mathlib v4.37.1. Names may still change before 1.0.
 
 ## Scope
 

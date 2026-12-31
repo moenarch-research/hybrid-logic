@@ -99,7 +99,64 @@ example : OccursNom 0 (.sat 0 (.nom 1) : Formula Unit ℕ) ∧
     ¬ OccursNom 2 (.sat 0 (.nom 1) : Formula Unit ℕ) := by
   simp [OccursNom]
 
+/-- The atom of a formula occurs in it, also under `@` and the modal operators, and a nominal is no
+atom. -/
+example : OccursAtom 0 (.sat 1 (.box (.imp (.nom 2) (.diamond (.atom 0)))) : Formula ℕ ℕ) ∧
+    ¬ OccursAtom 1 (.sat 1 (.box (.imp (.nom 2) (.diamond (.atom 0)))) : Formula ℕ ℕ) ∧
+    ¬ OccursAtom 2 (.sat 1 (.box (.imp (.nom 2) (.diamond (.atom 0)))) : Formula ℕ ℕ) := by
+  simp [OccursAtom]
+
+/-! ### Modal formulas -/
+
+/-- The hybrid formulas that come from modal ones are exactly those in which no nominal occurs,
+neither as a formula nor as the index of `@`. -/
+theorem exists_ofModal_iff {Atom Nom : Type} (φ : Formula Atom Nom) :
+    (∃ ψ, ofModal ψ = φ) ↔ ∀ i, ¬ OccursNom i φ := by
+  constructor
+  · rintro ⟨ψ, rfl⟩ i
+    induction ψ with
+    | atom | falsum => exact id
+    | imp _ _ ih₁ ih₂ => exact fun h => h.elim ih₁ ih₂
+    | box _ ih | diamond _ ih => exact ih
+  · intro h
+    induction φ with
+    | atom a => exact ⟨.atom a, rfl⟩
+    | nom i => exact (h i rfl).elim
+    | falsum => exact ⟨.falsum, rfl⟩
+    | imp φ ψ ih₁ ih₂ =>
+      obtain ⟨φ, rfl⟩ := ih₁ fun i hi => h i (.inl hi)
+      obtain ⟨ψ, rfl⟩ := ih₂ fun i hi => h i (.inr hi)
+      exact ⟨.imp φ ψ, rfl⟩
+    | box φ ih => exact let ⟨ψ, hψ⟩ := ih h; ⟨.box ψ, congrArg _ hψ⟩
+    | diamond φ ih => exact let ⟨ψ, hψ⟩ := ih h; ⟨.diamond ψ, congrArg _ hψ⟩
+    | sat i φ => exact (h i (.inl rfl)).elim
+
 /-! ### Bisimulations -/
+
+/-- Two worlds that see both. The name belongs to `true`. -/
+def oneName : Model Bool Unit Unit := ⟨fullFrame, fun _ _ => False, fun _ => true⟩
+
+/-- The two worlds satisfy the same modal formulas, and the nominal tells them apart. So hybrid
+equivalence is finer than modal equivalence. -/
+example : (∀ φ : ModalLogic.Formula Unit,
+      Holds oneName true (ofModal φ) ↔ Holds oneName false (ofModal φ)) ∧
+    ¬ Equivalent oneName oneName true false := by
+  refine ⟨fun φ => ?_, fun h => Bool.false_ne_true ((h (.nom ())).mp rfl)⟩
+  induction φ with
+  | atom | falsum => exact Iff.rfl
+  | imp _ _ ih₁ ih₂ => exact imp_congr ih₁ ih₂
+  | box | diamond => exact Iff.rfl
+
+/-- A named world that sees two unnamed ones, and a named world that sees one, are equivalent. The
+numbers of worlds are different, so equivalence does not mean that the models are isomorphic. -/
+example : Equivalent (⟨⟨fun _ v => v ≠ 0⟩, fun _ _ => False, fun _ => 0⟩ : Model (Fin 3) Unit Unit)
+    (⟨⟨fun _ v => v = false⟩, fun _ _ => False, fun _ => true⟩ : Model Bool Unit Unit) 0 true := by
+  refine fun φ => Bisimulation.holds_iff (Z := fun w w' => w = 0 ↔ w' = true) ?_ (by simp) φ
+  refine ⟨fun _ _ => Iff.rfl, fun h _ => h, fun _ => by simp, fun {w w' v} _ hv => ?_,
+    fun {w w' v'} _ hv => ?_⟩
+  · exact ⟨false, rfl, iff_of_false hv Bool.false_ne_true⟩
+  · exact ⟨(1 : Fin 3), (by decide : (1 : Fin 3) ≠ 0),
+      iff_of_false (by decide) (hv ▸ Bool.false_ne_true)⟩
 
 /-- Equality is a hybrid bisimulation, on every model. -/
 example {World Atom Nom : Type} (M : Model World Atom Nom) : Bisimulation M M (· = ·) where
@@ -121,6 +178,52 @@ example : ∃ (M N : Model Bool Unit Unit) (Z : Bool → Bool → Prop),
   · rintro _ _ ⟨rfl, rfl⟩
     simp
   · simp
+
+/-! ### The standard translation -/
+
+section Translation
+
+open FirstOrder FirstOrder.Language
+
+/-- The world `false`, named by `0`, sees the world `true`, named by all other numbers, where the
+atom is true. -/
+def arrow : Model Bool Unit ℕ :=
+  ⟨⟨fun w v => w = false ∧ v = true⟩, fun w _ => w = true, fun n => n != 0⟩
+
+/-- As a first-order structure: the arguments of the relation symbol for accessibility are in the
+order of the arrow, the atom is a predicate, and the constants denote the named worlds. -/
+example : letI := arrow.structure
+    let R := Structure.RelMap (L := language Unit ℕ) (M := Bool) RelSymbol.access
+    let P := Structure.RelMap (L := language Unit ℕ) (M := Bool) (RelSymbol.atom ())
+    R ![false, true] ∧ ¬ R ![true, false] ∧ P ![true] ∧ ¬ P ![false] ∧
+      (constant 0 : (language Unit ℕ).Term Empty).realize (M := Bool) Empty.elim = false ∧
+      (constant 1 : (language Unit ℕ).Term Empty).realize (M := Bool) Empty.elim = true := by
+  refine ⟨⟨rfl, rfl⟩, fun h => Bool.noConfusion h.1, rfl, Bool.false_ne_true, ?_, ?_⟩
+  all_goals exact @realize_constant Bool Unit ℕ arrow.structure _ _ _
+
+/-- The translation of `◇p` says about `x` that there is a `v` with `R x v` and `P v`, and the
+translation of `@₁ p` does not depend on `x`. -/
+example (w : Bool) : letI := arrow.structure
+    ((translate (.diamond (.atom ())) (.var (.inr 0)) :
+      (language Unit ℕ).BoundedFormula Empty 1).Realize Empty.elim ![w] ↔ w = false) ∧
+    (translate (.sat 1 (.atom ())) (.var (.inr 0)) :
+      (language Unit ℕ).BoundedFormula Empty 1).Realize Empty.elim ![w] := by
+  let _ := arrow.structure
+  refine ⟨(realize_translate _ _ _ _).trans ?_, (realize_translate _ _ _ _).mpr rfl⟩
+  exact ⟨fun ⟨_, h, _⟩ => h.1, fun h => ⟨true, ⟨h, rfl⟩, rfl⟩⟩
+
+/-- The sentence for `◇1` is true if the additional name stands for `false`, and false if it stands
+for `true`. -/
+example (w : Bool) : letI := (⟨arrow.frame, arrow.val, fun i => i.elim w arrow.nom⟩ :
+      Model Bool Unit (Option ℕ)).structure
+    Bool ⊨ (namedSentence (.diamond (.nom 1)) : (language Unit (Option ℕ)).Sentence) ↔
+      w = false := by
+  let _ := (⟨arrow.frame, arrow.val, fun i => i.elim w arrow.nom⟩ :
+    Model Bool Unit (Option ℕ)).structure
+  refine (realize_namedSentence _).trans ?_
+  exact ⟨fun ⟨_, h, _⟩ => h.1, fun h => ⟨true, ⟨h, rfl⟩, rfl⟩⟩
+
+end Translation
 
 /-! ### Derivability -/
 

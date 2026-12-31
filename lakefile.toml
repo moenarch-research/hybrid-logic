@@ -1,0 +1,26 @@
+name = "HybridLogic"
+version = "0.1.0"
+description = "Hybrid logic H(@): nominals, satisfaction operators, pure frame definability and a sound Hilbert system"
+keywords = ["logic", "modal logic", "hybrid logic"]
+homepage = "https://github.com/moenarch-research/hybrid-logic"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["HybridLogic"]
+testDriver = "HybridLogicTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "ModalLogic"
+git = "https://github.com/moenarch-research/modal-logic"
+rev = "v0.1.0"
+
+[[lean_lib]]
+name = "HybridLogic"
+
+[[lean_lib]]
+name = "HybridLogicTest"
+globs = ["HybridLogicTest.+"]

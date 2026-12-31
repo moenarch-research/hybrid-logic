@@ -4,6 +4,8 @@
 
 Hybrid logic with nominals and the satisfaction operators `@ᵢ`, in Lean 4 on top of Mathlib and [modal-logic](https://github.com/moenarch-research/modal-logic).
 
+**[Tour with examples](https://moenarch-research.github.io/hybrid-logic/)** · [all definitions and theorems](https://moenarch-research.github.io/hybrid-logic/reference/)
+
 ## Contents
 
 | Module | What it covers |
@@ -47,6 +49,16 @@ Missing are:
 * decidability of validity on all frames, and complexity;
 * the binder `↓`, quantifiers over nominals, and several modalities;
 * the characterisation of hybrid logic as a fragment of first-order logic. Only the direction from bisimulations to equal truth, and its converse for image-finite models, are proved.
+
+## Related work
+
+Other Lean 4 projects treat other hybrid languages, and most of them concentrate on calculi and completeness:
+
+* [alexoltean61/hybrid_logic_lean](https://github.com/alexoltean61/hybrid_logic_lean) formalises the language `L(∀)` of Blackburn and Tzakova, with nominals and state variables that can be bound, and proves soundness. [catskillsresearch/hybrid_logic_lean_revisited](https://github.com/catskillsresearch/hybrid_logic_lean_revisited) completes its proof of strong completeness.
+* [alexoltean61/msphml-lean](https://github.com/alexoltean61/msphml-lean) has many-sorted polyadic hybrid logic with a sound Hilbert system, applied to the semantics of programming languages and to security protocols.
+* Two formalisations of papers in [google-deepmind/formal-papers-2024](https://github.com/google-deepmind/formal-papers-2024) use `H(@)`, the language of this library: [2405.09162](https://github.com/google-deepmind/formal-papers-2024/tree/main/arxiv/2405.09162) proves a tableau calculus for undirected graphs complete and terminating, and validity on them decidable. [2410.20837](https://github.com/google-deepmind/formal-papers-2024/tree/main/arxiv/2410.20837) treats strict betweenness, with definability and completeness results.
+
+This library is about the basic language `H(@)` on arbitrary frames: which frame conditions pure formulas define, that modal logic cannot define them, bisimulation, and the translation into Mathlib’s first-order logic. It has no completeness theorem.
 
 ## Checks
 
